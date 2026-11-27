@@ -1,0 +1,70 @@
+
+policies:
+  # 1. Standard users accessing the protected report
+  - name: protected-report-user
+    resource: protected-report
+    required_role: user
+    minimum_device_health: 50
+    trusted_ip_required: true
+    allowed_locations:
+      - office
+      - home
+    decision: allow
+    context_failure_decision: mfa
+
+  # 2. Administrators accessing the protected report
+  - name: protected-report-admin
+    resource: protected-report
+    required_role: admin
+    minimum_device_health: 70
+    trusted_ip_required: true
+    allowed_locations:
+      - office
+      - home
+    decision: allow
+    context_failure_decision: mfa
+
+  # 3. Administrators accessing the admin dashboard
+  - name: admin-dashboard
+    resource: admin-dashboard
+    required_role: admin
+    minimum_device_health: 80
+    trusted_ip_required: true
+    allowed_locations:
+      - office
+    decision: allow
+    context_failure_decision: mfa
+
+  # 4. Standard users accessing a less sensitive resource
+  - name: user-dashboard
+    resource: user-dashboard
+    required_role: user
+    minimum_device_health: 50
+    trusted_ip_required: true
+    allowed_locations:
+      - office
+      - home
+    decision: allow
+    context_failure_decision: mfa
+
+  # 5. Administrators accessing audit logs
+  - name: audit-logs-admin
+    resource: audit-logs
+    required_role: admin
+    minimum_device_health: 80
+    trusted_ip_required: true
+    allowed_locations:
+      - office
+    decision: allow
+    context_failure_decision: mfa
+
+  # 6. Administrators accessing sensitive security settings
+  - name: security-settings-admin
+    resource: security-settings
+    required_role: admin
+    minimum_device_health: 90
+    trusted_ip_required: true
+    allowed_locations:
+      - office
+    decision: allow
+    context_failure_decision: mfa
