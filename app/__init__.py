@@ -1,3 +1,4 @@
+import os
 from flask_cors import CORS
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -18,11 +19,20 @@ def create_app(test_config=None):
     if test_config is not None:
         app.config.update(test_config)
 
+    allowed_origins = [
+    origin.strip()
+    for origin in os.environ.get(
+        "FRONTEND_URLS",
+        "http://localhost:5173"
+    ).split(",")
+    if origin.strip()
+]
+
     CORS(
         app,
         resources={
             r"/*": {
-                "origins": ["http://localhost:5173"]
+                "origins": allowed_origins
             }
         },
     )

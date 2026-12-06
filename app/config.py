@@ -2,19 +2,46 @@ import os
 from datetime import timedelta
 
 
-class Config:
-    SECRET_KEY = os.environ.get(
-        "SECRET_KEY",
-        "ztacs-development-secret-key"
-    )
+def get_database_url():
+    database_url = os.environ.get("DATABASE_URL")
 
-    SQLALCHEMY_DATABASE_URI = "sqlite:///ztacs.db"
+    if not database_url:
+        return "sqlite:///ztacs.db"
+
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://",
+            "postgresql+psycopg://",
+            1
+        )
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://",
+            "postgresql+psycopg://",
+            1
+        )
+
+    return database_url
+
+
+class Config:
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
+
+    ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
+
+    if ENVIRONMENT == "production":
+        if not SECRET_KEY or not JWT_SECRET_KEY:
+            raise RuntimeError(
+                "SECRET_KEY and JWT_SECRET_KEY must be set in production."
+            )
+    else:
+        SECRET_KEY = SECRET_KEY or "ztacs-development-secret-key"
+        JWT_SECRET_KEY = (
+            JWT_SECRET_KEY or "ztacs-development-jwt-secret-key"
+        )
+
+    SQLALCHEMY_DATABASE_URI = get_database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    JWT_SECRET_KEY = os.environ.get(
-        "JWT_SECRET_KEY",
-        "ztacs-development-jwt-secret-key"
-    )
-
-    # JWT access tokens expire after 30 minutes
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
