@@ -1,4 +1,6 @@
-const API_BASE_URL = "http://localhost:5000";
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
 
 function notifySessionExpired(message) {
   // The app shell listens for this event and returns the user to login.
