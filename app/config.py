@@ -6,7 +6,14 @@ def get_database_url():
     database_url = os.environ.get("DATABASE_URL")
 
     if not database_url:
-        return "sqlite:///ztacs.db"
+        data_dir = os.environ.get("ZTACS_DATA_DIR")
+
+        if data_dir:
+            os.makedirs(data_dir, exist_ok=True)
+            database_path = os.path.join(data_dir, "ztacs.db")
+            database_url = "sqlite:///" + database_path.replace("\\", "/")
+        else:
+            return "sqlite:///ztacs.db"
 
     if database_url.startswith("postgres://"):
         database_url = database_url.replace(
@@ -22,7 +29,6 @@ def get_database_url():
         )
 
     return database_url
-
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY")

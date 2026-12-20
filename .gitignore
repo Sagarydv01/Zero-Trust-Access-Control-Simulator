@@ -1,30 +1,46 @@
-venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+venv/
+.venv/
+
+# Local database
 instance/
+
+# Test and development files
 test.py
 show_tree.py
 
-# Python generated files
-__pycache__/
-*.py[cod]
-
-# Virtual environments
-.venv/
-venv/
-
-# Local database
-instance/*.db
-instance/*.sqlite
-instance/*.sqlite3
-
-# Frontend generated files
+# Node.js dependencies
 node_modules/
-frontend/dist/
+frontend/node_modules/
 
-# Secrets
+# Frontend build files
+frontend/dist/
+frontend/release/
+frontend/out/
+
+# Electron generated files
+frontend/*.exe
+frontend/*.msi
+frontend/*.AppImage
+
+# Secrets and environment variables
 .env
 .env.*
 !.env.example
 
-.gitingore
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Generated Python build files
+/build/
+*.pyinstaller
+
+# Packaged desktop backend
+/frontend/backend-build/

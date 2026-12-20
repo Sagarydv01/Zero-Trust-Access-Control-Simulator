@@ -1,9 +1,11 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
+
+const LOCAL_API_BASE_URL = "http://127.0.0.1:5000";
+
+const CLOUD_API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://ztacs-backend.onrender.com";
 
 function notifySessionExpired(message) {
-  // The app shell listens for this event and returns the user to login.
   if (typeof window !== "undefined") {
     window.dispatchEvent(
       new CustomEvent("ztacs:session-expired", {
@@ -11,6 +13,19 @@ function notifySessionExpired(message) {
       }),
     );
   }
+}
+
+async function getApiBaseUrl() {
+  // Local development and packaged desktop application.
+  if (
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+  ) {
+    return LOCAL_API_BASE_URL;
+  }
+
+  // Deployed web application.
+  return CLOUD_API_BASE_URL.replace(/\/+$/, "");
 }
 
 export async function apiRequest(
@@ -29,6 +44,8 @@ export async function apiRequest(
     headers.Authorization = `Bearer ${token}`;
   }
 
+  const API_BASE_URL = await getApiBaseUrl();
+
   let response;
 
   try {
@@ -39,7 +56,7 @@ export async function apiRequest(
     });
   } catch {
     throw new Error(
-      "Cannot connect to Flask. Check that the backend is running on port 5000.",
+      "Cannot connect to the backend. Make sure the local Flask backend is running.",
     );
   }
 
@@ -49,12 +66,9 @@ export async function apiRequest(
     const backendMessage = String(
       result.message || result.error || result.msg || "",
     );
+
     const normalizedMessage = backendMessage.toLowerCase();
 
-    /*
-     * Do not log out for every 401: an incorrect MFA code or login
-     * credentials can also return 401. Only react to token-specific errors.
-     */
     const tokenIsInvalid =
       Boolean(token) &&
       response.status === 401 &&
